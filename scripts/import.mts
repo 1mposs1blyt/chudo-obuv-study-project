@@ -4,8 +4,10 @@ import * as XLSX from 'xlsx'
 
 const DB_PATH = 'database/chudo-obuv.db'
 
+// В файле товаров название длиннее, чем в файлах остатков и заказов
 const PRODUCT_NAME_FIXES: Record<string, string> = {
-  'Черные туфли в классическом стиле — база для деловых образов': 'Черные туфли в классическом стиле'
+  'Черные туфли в классическом стиле — база для деловых образов':
+    'Черные туфли в классическом стиле'
 }
 
 function readRows(fileName: string): string[][] {
@@ -58,7 +60,13 @@ function importProducts(): void {
     const categoryId = getCategoryId(subcategory, getCategoryId(category, null))
     const productName = PRODUCT_NAME_FIXES[name] ?? name
     insertProduct.run(
-      categoryId, productName, manufacturer, description, composition, Number(price), image || null
+      categoryId,
+      productName,
+      manufacturer,
+      description,
+      composition,
+      Number(price),
+      image || null
     )
   }
 }
@@ -114,7 +122,12 @@ function importOrders(): void {
     const orderDate = toIsoDate(Number(date))
     insertOrder.run(Number(orderId), clientName, orderDate)
     insertOrderItem.run(
-      Number(orderId), productName, manufacturer, Number(size), Number(quantity), Number(price)
+      Number(orderId),
+      productName,
+      manufacturer,
+      Number(size),
+      Number(quantity),
+      Number(price)
     )
   }
 }
@@ -127,7 +140,15 @@ importStockItems()
 importOrders()
 db.exec('COMMIT')
 
-for (const table of ['users', 'categories', 'products', 'sizes', 'product_items', 'orders', 'order_items']) {
+for (const table of [
+  'users',
+  'categories',
+  'products',
+  'sizes',
+  'product_items',
+  'orders',
+  'order_items'
+]) {
   const row = db.prepare(`SELECT COUNT(*) AS total FROM ${table}`).get()
   console.log(`${table}: ${row?.total}`)
 }
