@@ -8,8 +8,10 @@ import OrderFormPage from './pages/OrderFormPage'
 import OrderPage from './pages/OrderPage'
 import OrdersPage from './pages/OrdersPage'
 import ProductPage from './pages/ProductPage'
+import StatisticsPage from './pages/StatisticsPage'
 
-type Page = 'login' | 'catalog' | 'product' | 'cart' | 'orders' | 'order' | 'orderForm'
+type Page =
+  'login' | 'catalog' | 'product' | 'cart' | 'orders' | 'order' | 'orderForm' | 'statistics'
 
 const PAGE_TITLES: Record<Page, string> = {
   login: 'Вход в систему',
@@ -18,7 +20,8 @@ const PAGE_TITLES: Record<Page, string> = {
   cart: 'Корзина',
   orders: 'Заказы',
   order: 'Состав заказа',
-  orderForm: 'Оформление заказа'
+  orderForm: 'Оформление заказа',
+  statistics: 'Статистика заказов'
 }
 
 const EMPTY_FILTERS: CatalogFilters = { search: '', category: '', sortOrder: 'none' }
@@ -117,6 +120,7 @@ function App(): React.JSX.Element {
         cartQuantity={cartQuantity}
         canManageOrders={canManageOrders}
         onOpenOrders={() => openPage('orders')}
+        onOpenStatistics={() => openPage('statistics')}
         onOpenCart={() => openPage('cart')}
         onLogout={handleLogout}
       />
@@ -162,6 +166,8 @@ function App(): React.JSX.Element {
           onBack={() => openPage('catalog')}
         />
       )}
+      {page === 'statistics' && <StatisticsPage onBack={() => openPage('catalog')} />}
+
       {page === 'order' && selectedOrderId !== null && (
         <OrderPage
           orderId={selectedOrderId}

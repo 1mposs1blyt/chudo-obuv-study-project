@@ -300,3 +300,21 @@ label {
   flex: 1;
   min-width: 0;
 }
+
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.statistics div {
+  padding: 14px;
+  background: var(--color-secondary);
+}
+
+.statistics dd {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: bold;
+}

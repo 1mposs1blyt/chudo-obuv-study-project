@@ -8,6 +8,7 @@ interface PageHeaderProps {
   canManageOrders: boolean
   onOpenCart: () => void
   onOpenOrders: () => void
+  onOpenStatistics: () => void
   onLogout: () => void
 }
 
@@ -18,6 +19,7 @@ function PageHeader({
   canManageOrders,
   onOpenCart,
   onOpenOrders,
+  onOpenStatistics,
   onLogout
 }: PageHeaderProps): React.JSX.Element {
   useEffect(() => {
@@ -34,9 +36,14 @@ function PageHeader({
           {user && <small>{user.role}</small>}
         </span>
         {canManageOrders && (
-          <button type="button" onClick={onOpenOrders}>
-            Заказы
-          </button>
+          <>
+            <button type="button" onClick={onOpenOrders}>
+              Заказы
+            </button>
+            <button type="button" onClick={onOpenStatistics}>
+              Статистика
+            </button>
+          </>
         )}
         {user && (
           <button type="button" className="button--accent" onClick={onOpenCart}>
