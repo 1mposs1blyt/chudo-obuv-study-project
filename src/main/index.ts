@@ -1,10 +1,10 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import type { OrderRequestItem } from '../shared/types'
+import type { OrderForm, OrderRequestItem } from '../shared/types'
 import { login, logout } from './auth'
 import { getCatalog } from './catalog'
-import { createOrder } from './orders'
+import { createOrder, deleteOrder, getClients, getOrder, getOrders, saveOrderForm } from './orders'
 import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
@@ -58,6 +58,13 @@ app.whenReady().then(() => {
   ipcMain.handle('auth:logout', () => logout())
   ipcMain.handle('catalog:list', () => getCatalog())
   ipcMain.handle('orders:create', (_, items: OrderRequestItem[]) => createOrder(items))
+  ipcMain.handle('orders:list', () => getOrders())
+  ipcMain.handle('orders:get', (_, orderId: number) => getOrder(orderId))
+  ipcMain.handle('orders:clients', () => getClients())
+  ipcMain.handle('orders:save', (_, form: OrderForm) => saveOrderForm(form))
+  ipcMain.handle('orders:delete', (_, orderId: number) => deleteOrder(orderId))
+  // Поле даты показывается в формате ДД.ММ.ГГГГ
+  app.commandLine.appendSwitch('lang', 'ru')
 
   createWindow()
 

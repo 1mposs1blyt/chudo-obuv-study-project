@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CartItem } from '../../../shared/types'
-import { formatPrice, formatSize } from '../utils/format'
+import ItemsTable from '../components/ItemsTable'
+import { formatPrice } from '../utils/format'
 
 interface CartPageProps {
   cart: CartItem[]
@@ -64,54 +65,7 @@ function CartPage({
         !successMessage && <p>Корзина пуста. Добавьте товары из каталога.</p>
       ) : (
         <>
-          <table className="cart-table">
-            <thead>
-              <tr>
-                <th>Товар</th>
-                <th>Размер</th>
-                <th>Цена</th>
-                <th>Количество</th>
-                <th>Сумма</th>
-                <th aria-label="Действия" />
-              </tr>
-            </thead>
-            <tbody>
-              {cart.map((item) => (
-                <tr key={item.productItemId}>
-                  <td>{item.title}</td>
-                  <td>{formatSize(item.size)}</td>
-                  <td>{formatPrice(item.price)}</td>
-                  <td>
-                    <div className="quantity">
-                      <button
-                        type="button"
-                        aria-label="Уменьшить количество"
-                        disabled={item.quantity <= 1}
-                        onClick={() => onQuantityChange(item.productItemId, item.quantity - 1)}
-                      >
-                        −
-                      </button>
-                      <span>{item.quantity}</span>
-                      <button
-                        type="button"
-                        aria-label="Увеличить количество"
-                        disabled={item.quantity >= item.available}
-                        onClick={() => onQuantityChange(item.productItemId, item.quantity + 1)}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </td>
-                  <td>{formatPrice(item.price * item.quantity)}</td>
-                  <td>
-                    <button type="button" onClick={() => onRemove(item.productItemId)}>
-                      Удалить
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ItemsTable items={cart} onQuantityChange={onQuantityChange} onRemove={onRemove} />
           <div className="cart-page__total">
             <strong>Итого: {formatPrice(total)}</strong>
             <button

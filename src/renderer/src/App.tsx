@@ -1,19 +1,24 @@
 import { useState } from 'react'
-import type { CatalogProduct, User } from '../../shared/types'
+import type { CartItem, CatalogProduct, OrderDetails, User } from '../../shared/types'
 import PageHeader from './components/PageHeader'
 import CartPage from './pages/CartPage'
 import CatalogPage, { type CatalogFilters } from './pages/CatalogPage'
 import LoginPage from './pages/LoginPage'
+import OrderFormPage from './pages/OrderFormPage'
+import OrderPage from './pages/OrderPage'
+import OrdersPage from './pages/OrdersPage'
 import ProductPage from './pages/ProductPage'
-import type { CartItem } from '../../shared/types'
 
-type Page = 'login' | 'catalog' | 'product' | 'cart'
+type Page = 'login' | 'catalog' | 'product' | 'cart' | 'orders' | 'order' | 'orderForm'
 
 const PAGE_TITLES: Record<Page, string> = {
   login: 'Вход в систему',
   catalog: 'Каталог товаров',
   product: 'Карточка товара',
-  cart: 'Корзина'
+  cart: 'Корзина',
+  orders: 'Заказы',
+  order: 'Состав заказа',
+  orderForm: 'Оформление заказа'
 }
 
 const EMPTY_FILTERS: CatalogFilters = { search: '', category: '', sortOrder: 'none' }
@@ -25,9 +30,12 @@ function App(): React.JSX.Element {
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null)
   const [filters, setFilters] = useState<CatalogFilters>(EMPTY_FILTERS)
   const [cart, setCart] = useState<CartItem[]>([])
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null)
+  const [editedOrder, setEditedOrder] = useState<OrderDetails | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
 
   const selectedProduct = products.find((product) => product.id === selectedProductId)
+  const canManageOrders = user !== null && user.role !== 'Авторизованный пользователь'
   const cartQuantity = cart.reduce((sum, item) => sum + item.quantity, 0)
 
   async function loadCatalog(): Promise<void> {
@@ -87,6 +95,16 @@ function App(): React.JSX.Element {
     loadCatalog()
   }
 
+  function openOrder(orderId: number): void {
+    setSelectedOrderId(orderId)
+    openPage('order')
+  }
+
+  function openOrderForm(order: OrderDetails | null): void {
+    setEditedOrder(order)
+    openPage('orderForm')
+  }
+
   if (page === 'login') {
     return <LoginPage onLogin={enterCatalog} onGuestEnter={() => enterCatalog(null)} />
   }
@@ -97,6 +115,8 @@ function App(): React.JSX.Element {
         title={PAGE_TITLES[page]}
         user={user}
         cartQuantity={cartQuantity}
+        canManageOrders={canManageOrders}
+        onOpenOrders={() => openPage('orders')}
         onOpenCart={() => openPage('cart')}
         onLogout={handleLogout}
       />
@@ -133,6 +153,36 @@ function App(): React.JSX.Element {
           onRemove={removeFromCart}
           onOrderCreated={handleOrderCreated}
           onBack={() => openPage('catalog')}
+        />
+      )}
+      {page === 'orders' && (
+        <OrdersPage
+          onOpenOrder={openOrder}
+          onAddOrder={() => openOrderForm(null)}
+          onBack={() => openPage('catalog')}
+        />
+      )}
+      {page === 'order' && selectedOrderId !== null && (
+        <OrderPage
+          orderId={selectedOrderId}
+          canEdit={user?.role === 'Администратор'}
+          onEdit={openOrderForm}
+          onDeleted={() => {
+            loadCatalog()
+            openPage('orders')
+          }}
+          onBack={() => openPage('orders')}
+        />
+      )}
+      {page === 'orderForm' && (
+        <OrderFormPage
+          order={editedOrder}
+          products={products}
+          onSaved={(orderId) => {
+            loadCatalog()
+            openOrder(orderId)
+          }}
+          onCancel={() => (editedOrder ? openOrder(editedOrder.id) : openPage('orders'))}
         />
       )}
     </>

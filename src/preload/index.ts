@@ -7,7 +7,12 @@ const api: AppApi = {
   login: (login) => ipcRenderer.invoke('auth:login', login),
   logout: () => ipcRenderer.invoke('auth:logout'),
   getCatalog: () => ipcRenderer.invoke('catalog:list'),
-  createOrder: (items) => ipcRenderer.invoke('orders:create', items)
+  createOrder: (items) => ipcRenderer.invoke('orders:create', items),
+  getOrders: () => ipcRenderer.invoke('orders:list'),
+  getOrder: (orderId) => ipcRenderer.invoke('orders:get', orderId),
+  getClients: () => ipcRenderer.invoke('orders:clients'),
+  saveOrderForm: (form) => ipcRenderer.invoke('orders:save', form),
+  deleteOrder: (orderId) => ipcRenderer.invoke('orders:delete', orderId)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
