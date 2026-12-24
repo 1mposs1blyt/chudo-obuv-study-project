@@ -1,36 +1,21 @@
 import type { CatalogProduct } from '../../../shared/types'
+import ProductImage from './ProductImage'
+import ProductPrice from './ProductPrice'
 
 const LOW_STOCK_LIMIT = 3
 const MANY_LIMIT = 5
-const PLACEHOLDER_IMAGE = './images/picture.png'
 
 interface ProductCardProps {
   product: CatalogProduct
+  onOpen: (productId: number) => void
 }
 
-function formatPrice(price: number): string {
-  return `${price.toLocaleString('ru-RU')} ₽`
-}
-
-function showPlaceholder(event: React.SyntheticEvent<HTMLImageElement>): void {
-  const image = event.currentTarget
-  image.onerror = null
-  image.src = PLACEHOLDER_IMAGE
-}
-
-function ProductCard({ product }: ProductCardProps): React.JSX.Element {
+function ProductCard({ product, onOpen }: ProductCardProps): React.JSX.Element {
   const isLowStock = product.totalQuantity <= LOW_STOCK_LIMIT
-  const hasDiscount = product.finalPrice < product.price
-  const imagePath = product.image ? `./images/${product.image}` : PLACEHOLDER_IMAGE
 
   return (
     <article className={isLowStock ? 'product-card product-card--low' : 'product-card'}>
-      <img
-        className="product-card__image"
-        src={imagePath}
-        alt={product.name}
-        onError={showPlaceholder}
-      />
+      <ProductImage className="product-card__image" image={product.image} name={product.name} />
       <div className="product-card__info">
         <h2 className="product-card__title">
           {product.manufacturer} | {product.name}
@@ -39,9 +24,11 @@ function ProductCard({ product }: ProductCardProps): React.JSX.Element {
         <p>Количество: {product.totalQuantity > MANY_LIMIT ? 'много' : 'мало'}</p>
         <p className="product-card__composition">Состав: {product.composition}</p>
       </div>
-      <div className="product-card__price">
-        {hasDiscount && <s>{formatPrice(product.price)}</s>}
-        <strong>{formatPrice(product.finalPrice)}</strong>
+      <div className="product-card__side">
+        <ProductPrice price={product.price} finalPrice={product.finalPrice} />
+        <button type="button" onClick={() => onOpen(product.id)}>
+          Подробнее
+        </button>
       </div>
     </article>
   )

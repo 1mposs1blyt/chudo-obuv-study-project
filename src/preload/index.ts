@@ -4,7 +4,10 @@ import type { AppApi } from '../shared/types'
 
 // Custom APIs for renderer
 const api: AppApi = {
-  getCatalog: () => ipcRenderer.invoke('catalog:list')
+  login: (login) => ipcRenderer.invoke('auth:login', login),
+  logout: () => ipcRenderer.invoke('auth:logout'),
+  getCatalog: () => ipcRenderer.invoke('catalog:list'),
+  createOrder: (items) => ipcRenderer.invoke('orders:create', items)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

@@ -1,9 +1,9 @@
-import type { CatalogProduct } from '../shared/types'
+import type { CatalogProduct, ProductItem } from '../shared/types'
 import { db } from './db'
 
 const DISCOUNT_PERCENT = 25
 
-interface ProductRow extends Omit<CatalogProduct, 'finalPrice'> {
+interface ProductRow extends Omit<CatalogProduct, 'finalPrice' | 'items'> {
   aprilOrders: number
 }
 
@@ -13,7 +13,28 @@ export function calculateFinalPrice(price: number, aprilOrders: number): number 
   }
   return Math.round((price * (100 - DISCOUNT_PERCENT)) / 100)
 }
+function getItemsByProduct(): Map<number, ProductItem[]> {
+  const rows = db
+    .prepare(
+      `SELECT
+         product_items.product_id AS productId,
+         product_items.id,
+         sizes.value AS size,
+         product_items.quantity
+       FROM product_items
+       JOIN sizes ON sizes.id = product_items.size_id
+       ORDER BY sizes.value`
+    )
+    .all() as unknown as (ProductItem & { productId: number })[]
 
+  const itemsByProduct = new Map<number, ProductItem[]>()
+  for (const { productId, ...item } of rows) {
+    const items = itemsByProduct.get(productId) ?? []
+    items.push(item)
+    itemsByProduct.set(productId, items)
+  }
+  return itemsByProduct
+}
 export function getCatalog(): CatalogProduct[] {
   const april = `${new Date().getFullYear()}-04-%`
   const rows = db
@@ -42,8 +63,11 @@ export function getCatalog(): CatalogProduct[] {
     )
     .all(april) as unknown as ProductRow[]
 
+  const itemsByProduct = getItemsByProduct()
+
   return rows.map(({ aprilOrders, ...product }) => ({
     ...product,
-    finalPrice: calculateFinalPrice(product.price, aprilOrders)
+    finalPrice: calculateFinalPrice(product.price, aprilOrders),
+    items: itemsByProduct.get(product.id) ?? []
   }))
 }

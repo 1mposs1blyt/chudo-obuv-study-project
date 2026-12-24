@@ -1,7 +1,10 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import type { OrderRequestItem } from '../shared/types'
+import { login, logout } from './auth'
 import { getCatalog } from './catalog'
+import { createOrder } from './orders'
 import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
@@ -51,7 +54,10 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
+  ipcMain.handle('auth:login', (_, userLogin: string) => login(userLogin))
+  ipcMain.handle('auth:logout', () => logout())
   ipcMain.handle('catalog:list', () => getCatalog())
+  ipcMain.handle('orders:create', (_, items: OrderRequestItem[]) => createOrder(items))
 
   createWindow()
 
